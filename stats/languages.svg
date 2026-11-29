@@ -24,15 +24,15 @@ div.ellipsis{height:176px;overflow:hidden}
 <p class="k">Languages &#183; by file size</p>
 <div class="progress">
 <span style="background-color: color-mix(in srgb, var(--accent) 100%, var(--card)); width: 26.615%;" class="progress-item"></span>
-<span style="background-color: color-mix(in srgb, var(--accent) 89%, var(--card)); width: 21.377%;" class="progress-item"></span>
+<span style="background-color: color-mix(in srgb, var(--accent) 89%, var(--card)); width: 21.378%;" class="progress-item"></span>
 <span style="background-color: color-mix(in srgb, var(--accent) 78%, var(--card)); width: 12.763%;" class="progress-item"></span>
-<span style="background-color: color-mix(in srgb, var(--accent) 67%, var(--card)); width: 10.073%;" class="progress-item"></span>
+<span style="background-color: color-mix(in srgb, var(--accent) 67%, var(--card)); width: 10.074%;" class="progress-item"></span>
 <span style="background-color: color-mix(in srgb, var(--accent) 56%, var(--card)); width: 6.547%;" class="progress-item"></span>
 <span style="background-color: color-mix(in srgb, var(--accent) 45%, var(--card)); width: 5.719%;" class="progress-item"></span>
-<span style="background-color: color-mix(in srgb, var(--accent) 34%, var(--card)); width: 5.231%;" class="progress-item"></span>
+<span style="background-color: color-mix(in srgb, var(--accent) 34%, var(--card)); width: 5.229%;" class="progress-item"></span>
 <span style="background-color: color-mix(in srgb, var(--accent) 23%, var(--card)); width: 4.319%;" class="progress-item"></span>
 <span style="background-color: color-mix(in srgb, var(--accent) 22%, var(--card)); width: 3.514%;" class="progress-item"></span>
-<span style="background-color: color-mix(in srgb, var(--accent) 22%, var(--card)); width: 1.929%;" class="progress-item"></span>
+<span style="background-color: color-mix(in srgb, var(--accent) 22%, var(--card)); width: 1.930%;" class="progress-item"></span>
 <span style="background-color: color-mix(in srgb, var(--accent) 22%, var(--card)); width: 1.143%;" class="progress-item"></span>
 <span style="background-color: color-mix(in srgb, var(--accent) 22%, var(--card)); width: 0.185%;" class="progress-item"></span>
 <span style="background-color: color-mix(in srgb, var(--accent) 22%, var(--card)); width: 0.108%;" class="progress-item"></span>
