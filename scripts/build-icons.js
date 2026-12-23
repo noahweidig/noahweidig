@@ -27,8 +27,8 @@ function glyph(name, x, y, size, color, sw = 1.75) {
 }
 
 /** Brand icon in a `size` px square at (x,y). */
-const brand = (name, x, y, size, color) =>
-  `<svg x="${f(x)}" y="${f(y)}" width="${size}" height="${size}" viewBox="${B[name].box}" color="${color}">${B[name].body}</svg>`;
+const brand = (name, x, y, size, color, width = size) =>
+  `<svg x="${f(x)}" y="${f(y)}" width="${width}" height="${size}" viewBox="${B[name].box}" color="${color}" fill="currentColor">${B[name].body}</svg>`;
 
 /** Outlined text with its baseline start at (x,y). */
 const text = (key, x, y, fill) => `<path transform="translate(${f(x)} ${y})" fill="${fill}" d="${T[key].d}"/>`;
@@ -83,25 +83,26 @@ write('logo.svg', svg(158, 44, 'noahweidig.com',
 
 // Tech chips: outlined mono-caps tag with a Lucide category glyph.
 const chips = {
-  'c-r': ['R', 'code-xml'], 'c-python': ['Python', 'code-xml'], 'c-javascript': ['JavaScript', 'code-xml'],
-  'c-bash': ['Bash', 'code-xml'], 'c-html5': ['HTML5', 'code-xml'], 'c-css': ['CSS', 'code-xml'],
-  'c-latex': ['LaTeX', 'code-xml'], 'c-markdown': ['Markdown', 'code-xml'],
-  'c-earth-engine': ['Earth Engine', 'globe'], 'c-arcgis': ['ArcGIS', 'globe'], 'c-gdal': ['GDAL', 'globe'],
-  'c-openstreetmap': ['OpenStreetMap', 'globe'], 'c-mapbox': ['Mapbox', 'globe'],
-  'c-maplibre': ['MapLibre', 'globe'], 'c-leaflet': ['Leaflet', 'globe'],
-  'c-rstudio': ['RStudio', 'database'], 'c-tidyverse': ['Tidyverse', 'database'],
-  'c-geopandas': ['GeoPandas', 'database'], 'c-numpy': ['NumPy', 'database'],
-  'c-jupyter': ['Jupyter', 'database'], 'c-quarto': ['Quarto', 'database'],
-  'c-github-actions': ['GitHub Actions', 'database'], 'c-git': ['Git', 'database'],
+  'c-r': 'R', 'c-python': 'Python', 'c-javascript': 'JavaScript',
+  'c-bash': 'Bash', 'c-html5': 'HTML5', 'c-css': 'CSS',
+  'c-latex': 'LaTeX', 'c-markdown': 'Markdown',
+  'c-earth-engine': 'Earth Engine', 'c-arcgis': 'ArcGIS', 'c-gdal': 'GDAL',
+  'c-openstreetmap': 'OpenStreetMap', 'c-mapbox': 'Mapbox',
+  'c-maplibre': 'MapLibre', 'c-leaflet': 'Leaflet',
+  'c-rstudio': 'RStudio', 'c-tidyverse': 'Tidyverse',
+  'c-geopandas': 'GeoPandas', 'c-numpy': 'NumPy',
+  'c-jupyter': 'Jupyter', 'c-quarto': 'Quarto',
+  'c-github-actions': 'GitHub Actions', 'c-git': 'Git',
 };
 const CH = 7.26;
-for (const [file, [label, icon]] of Object.entries(chips)) {
+for (const [file, label] of Object.entries(chips)) {
   const tw = label.length * CH;
-  const w = 10 + 12 + 6 + tw + 10;
+  const iw = file === 'c-latex' ? 30 : 14; // wordmark logo
+  const w = 10 + iw + 6 + tw + 10;
   write(`${file}.svg`, svg(w, 28, label,
     `<rect x=".5" y=".5" width="${f(w - 1)}" height="27" rx="4" fill="none" stroke="var(--line)"/>`
-    + glyph(icon, 10, 8, 12, 'var(--accent-ink)', 1.5)
-    + `<text class="m" x="28" y="18" font-size="11" font-weight="500" letter-spacing=".66" fill="var(--dim)" textLength="${f(tw)}" lengthAdjust="spacing">${label.toUpperCase()}</text>`));
+    + brand(file, 10, 7, 14, 'var(--accent-ink)', iw)
+    + `<text class="m" x="${16 + iw}" y="18" font-size="11" font-weight="500" letter-spacing=".66" fill="var(--dim)" textLength="${f(tw)}" lengthAdjust="spacing">${label.toUpperCase()}</text>`));
 }
 
 // Hero: the site's headline, gradient word and lede.
@@ -113,8 +114,7 @@ const DARK = ['#1e68cc', '#4aa3ff', '#2dd4bf', '#8b7cf6', '#1e68cc', '#86b8f3'];
 const css = (c) => c.map((v, i) => `.f${i + 1}{stroke:${v}}`).join('');
 const fieldStyle = `<style>${css(LIGHT)}.mesh{stroke:rgb(40 70 120/.11)}`
   + `@media(prefers-color-scheme:dark){${css(DARK)}.mesh{stroke:rgb(140 170 210/.11)}}`
-  + `.t{animation:flow linear infinite}@keyframes flow{to{stroke-dashoffset:-100}}`
-  + `@media(prefers-reduced-motion:reduce){.t{animation:none}}</style>`;
+  + `</style>`;
 const x0 = cx - (T.hero2a.w + T.hero2b.w + T.hero2c.w) / 2;
 const gx = x0 + T.hero2a.w;
 write('hero.svg', svg(W, H, 'Spatial analysis. Real insights.',
@@ -134,7 +134,7 @@ write('hero.svg', svg(W, H, 'Spatial analysis. Real insights.',
       + `</linearGradient><mask id="k${i}"><rect width="${W}" height="${H}" fill="url(#e${i})"/></mask>`;
   }).join('') + `</defs>`
   + fieldStyle
-  + `<g mask="url(#k0)"><g mask="url(#k1)"><g mask="url(#m)" fill="none" stroke-width="1.2">${field(W, H)}</g></g></g>`
+  + `<g mask="url(#k0)"><g mask="url(#k1)"><g mask="url(#m)" fill="none" stroke-width="1.1">${field(W, H)}</g></g></g>`
   + `<g transform="translate(0 ${DY})">`
   + text('hero1', cx - T.hero1.w / 2, 110, 'var(--ink)')
   + text('hero2a', x0, 206, 'var(--ink)')
