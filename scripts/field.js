@@ -1,11 +1,11 @@
-// Still frame of the noahweidig.com hero swirl (Aizawa attractor in a wireframe
-// sphere), ported from noahweidig.github.io src/client/hero-field.ts.
+// Animated take on the noahweidig.com hero swirl (Aizawa attractor in a wireframe
+// sphere; fixed camera), ported from noahweidig.github.io src/client/hero-field.ts.
 const unit = (v) => v.map((n) => n / Math.hypot(...v));
 const sub = (a, b) => a.map((n, i) => n - b[i]);
 const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 
-module.exports = function field(W, H, N = 130, LEN = 260) {
+module.exports = function field(W, H, N = 100, LEN = 780) {
   const eye = [-1.6, 1.45, -2.6];
   const fw = unit(sub([0.15, -0.1, 0.85], eye));
   const rt = unit(cross(fw, [0, 1, 0]));
@@ -52,6 +52,7 @@ module.exports = function field(W, H, N = 130, LEN = 260) {
 
   let seed = 5;
   const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  let defs = '';
   let out = `<path class="mesh" d="${mesh}"/>`;
   for (let i = 0; i < N; i++) {
     const v = 0.85 + rnd() * 0.3;
@@ -70,13 +71,17 @@ module.exports = function field(W, H, N = 130, LEN = 260) {
     const pts = [];
     for (let n = 0; n < LEN; n++) {
       step();
-      pts.unshift(q);
+      if (n % 3 === 0) pts.push(q);
     }
-    for (let part = 0; part < 4; part++) {
-      const seg = pts.slice((part * LEN) / 4, ((part + 1) * LEN) / 4 + 1).filter((_, j) => j % 2 === 0);
-      const d = path(seg.map(project));
-      if (d) out += `<path class="f${(i % 6) + 1}" opacity="${(a * (1 - part / 4) ** 1.2).toFixed(2)}" d="${d}"/>`;
+    const d = path(pts.map(project));
+    if (!d) continue;
+    // Comet: three dashes sharing one head give the fading tail.
+    const time = `animation-duration:${(13 / v).toFixed(1)}s;animation-delay:-${(rnd() * 13).toFixed(1)}s`;
+    defs += `<path id="p${i}" pathLength="100" d="${d}"/>`;
+    for (const len of [33, 20, 8]) {
+      out += `<use href="#p${i}" class="t f${(i % 6) + 1}" stroke-opacity="${(a * 0.65).toFixed(2)}" `
+        + `stroke-dasharray="0 ${100 - len} ${len}" style="${time}"/>`;
     }
   }
-  return out;
+  return `<defs>${defs}</defs>${out}`;
 };
