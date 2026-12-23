@@ -8,12 +8,12 @@ const OUT = path.join(DIR, 'profile-site.svg');
 
 const light = {
   ink: '#37352f', dim: '#5f5e5a', line: '#e9e9e7', strong: '#d3d2ce', base: '#f7f7f7',
-  accent: '#0072e3', 'accent-ink': '#0a54ba', moss: '#0f6220', violet: '#7237ae',
+  accent: '#1e68cc', 'accent-ink': '#1e68cc', moss: '#0f6220', violet: '#7237ae',
   yellow: '#7a5000', red: '#b8142d', teal: '#126764',
 };
 const dark = {
   ink: '#ececec', dim: '#a3a3a3', line: '#2a2a2a', strong: '#3a3a3a', base: '#131313',
-  accent: '#0072e3', 'accent-ink': '#6ba4ff', moss: '#68ce7e', violet: '#c28df6',
+  accent: '#1e68cc', 'accent-ink': '#86b8f3', moss: '#68ce7e', violet: '#c28df6',
   yellow: '#ffc95e', red: '#ff6b78', teal: '#5fc7c2',
 };
 const vars = (p) => Object.entries(p).map(([k, v]) => `--${k}:${v}`).join(';');
