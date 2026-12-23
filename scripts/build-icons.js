@@ -7,6 +7,7 @@ const OUT = path.join(__dirname, '../icons');
 const L = require('./lucide-icons.json');
 const B = require('./brand-icons.json'); // icons as used on noahweidig.com (+ Substack)
 const T = require('./text-paths.json'); // see text-paths.py
+const field = require('./field'); // hero swirl
 
 const MONO = "'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace";
 const STYLE = `<style>:root{--ink:#37352f;--dim:#5f5e5a;--line:#d3d2ce;--accent:#1e68cc;--accent-ink:#1e68cc;--g1:#1e68cc;--g2:#0f766e;--btn:#000;--btn-ink:#fff}`
@@ -104,17 +105,32 @@ for (const [file, [label, icon]] of Object.entries(chips)) {
 }
 
 // Hero: the site's headline, gradient word and lede.
-const W = 900, H = 330, cx = W / 2;
+const W = 900, H = 420, cx = W / 2;
+const DY = (H - 330) / 2; // headline stays centred
+// Field colours from the site's --c-field-* tokens.
+const LIGHT = ['#1e68cc', '#3b8ae0', '#0f766e', '#6d4fd6', '#1e68cc', '#5b9bd8'];
+const DARK = ['#1e68cc', '#4aa3ff', '#2dd4bf', '#8b7cf6', '#1e68cc', '#86b8f3'];
+const css = (c) => c.map((v, i) => `.f${i + 1}{stroke:${v}}`).join('');
+const fieldStyle = `<style>${css(LIGHT)}.mesh{stroke:rgb(40 70 120/.11)}`
+  + `@media(prefers-color-scheme:dark){${css(DARK)}.mesh{stroke:rgb(140 170 210/.11)}}</style>`;
 const x0 = cx - (T.hero2a.w + T.hero2b.w + T.hero2c.w) / 2;
 const gx = x0 + T.hero2a.w;
 write('hero.svg', svg(W, H, 'Spatial analysis. Real insights.',
   `<defs><linearGradient id="g" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="${T.hero2b.w}" y2="0">`
-  + `<stop offset="0" style="stop-color:var(--g1)"/><stop offset="1" style="stop-color:var(--g2)"/></linearGradient></defs>`
+  + `<stop offset="0" style="stop-color:var(--g1)"/><stop offset="1" style="stop-color:var(--g2)"/></linearGradient>`
+  // Fades the field behind the copy.
+  + `<radialGradient id="r" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1" gradientTransform="translate(${cx} ${H / 2}) scale(390 190)">`
+  + `<stop offset="0" stop-color="#fff" stop-opacity=".2"/><stop offset=".6" stop-color="#fff" stop-opacity=".45"/><stop offset="1" stop-color="#fff"/></radialGradient>`
+  + `<mask id="m"><rect width="${W}" height="${H}" fill="url(#r)"/></mask></defs>`
+  + fieldStyle
+  + `<g mask="url(#m)" fill="none" stroke-width="1.1">${field(W, H)}</g>`
+  + `<g transform="translate(0 ${DY})">`
   + text('hero1', cx - T.hero1.w / 2, 110, 'var(--ink)')
   + text('hero2a', x0, 206, 'var(--ink)')
   + text('hero2b', gx, 206, 'url(#g)')
   + text('hero2c', gx + T.hero2b.w, 206, 'var(--ink)')
   + text('lede1', cx - T.lede1.w / 2, 270, 'var(--dim)')
-  + text('lede2', cx - T.lede2.w / 2, 300, 'var(--dim)')));
+  + text('lede2', cx - T.lede2.w / 2, 300, 'var(--dim)')
+  + '</g>'));
 
 console.log('Wrote icons to', path.relative(process.cwd(), OUT));
