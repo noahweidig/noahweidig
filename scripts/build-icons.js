@@ -1,16 +1,17 @@
-// Regenerates icons/*.svg in the noahweidig.com style: blue accent only,
-// 1px outlines, mono-caps labels, Lucide glyphs (scripts/lucide-icons.json, ISC).
+// Regenerates icons/*.svg in the noahweidig.com style: Bricolage outlines,
+// site icons, 1px outlines, Lucide glyphs (scripts/lucide-icons.json, ISC).
 const fs = require('fs');
 const path = require('path');
 
 const OUT = path.join(__dirname, '../icons');
 const L = require('./lucide-icons.json');
+const B = require('./brand-icons.json'); // icons as used on noahweidig.com (+ Substack)
+const T = require('./text-paths.json'); // see text-paths.py
 
-const SANS = "Inter,ui-sans-serif,system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif";
 const MONO = "'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace";
-const STYLE = `<style>:root{--ink:#37352f;--dim:#5f5e5a;--faint:#6b6a65;--line:#d3d2ce;--accent:#0072e3;--accent-ink:#0a54ba;--logo:#2383e2}`
-  + `@media(prefers-color-scheme:dark){:root{--ink:#ececec;--dim:#a3a3a3;--faint:#8f8f8f;--line:#3a3a3a;--accent-ink:#6ba4ff;--logo:#5aa0ff}}`
-  + `.s{font-family:${SANS}}.m{font-family:${MONO}}</style>`;
+const STYLE = `<style>:root{--ink:#37352f;--dim:#5f5e5a;--line:#d3d2ce;--accent:#1e68cc;--accent-ink:#1e68cc;--g1:#1e68cc;--g2:#0f766e;--btn:#000;--btn-ink:#fff}`
+  + `@media(prefers-color-scheme:dark){:root{--ink:#ececec;--dim:#a3a3a3;--line:#3a3a3a;--accent-ink:#86b8f3;--g1:#4aa3ff;--g2:#2dd4bf;--btn:#fff;--btn-ink:#000}}`
+  + `.m{font-family:${MONO}}</style>`;
 
 const f = (n) => +n.toFixed(2);
 
@@ -23,6 +24,13 @@ function glyph(name, x, y, size, color, sw = 1.75) {
   const k = size / 24;
   return `<g transform="translate(${f(x)} ${f(y)}) scale(${f(k)})" fill="none" stroke="${color}" stroke-width="${f(sw / k)}" stroke-linecap="round" stroke-linejoin="round">${L[name]}</g>`;
 }
+
+/** Brand icon in a `size` px square at (x,y). */
+const brand = (name, x, y, size, color) =>
+  `<svg x="${f(x)}" y="${f(y)}" width="${size}" height="${size}" viewBox="${B[name].box}" color="${color}">${B[name].body}</svg>`;
+
+/** Outlined text with its baseline start at (x,y). */
+const text = (key, x, y, fill) => `<path transform="translate(${f(x)} ${y})" fill="${fill}" d="${T[key].d}"/>`;
 
 const ring = (d) => `<circle cx="${d / 2}" cy="${d / 2}" r="${d / 2 - 0.5}" fill="none" stroke="var(--accent)" stroke-opacity=".5"/>`;
 
@@ -39,38 +47,38 @@ for (const [icon, file] of Object.entries(headings)) {
   write(`${file}.svg`, svg(28, 28, '', ring(28) + glyph(icon, 7, 7, 14, 'var(--accent-ink)', 1.5)));
 }
 
-// Social tiles.
+// Social tiles: same circles and glyphs as the site.
 const socials = {
-  't-email': ['mail', 'Email'], 't-substack': ['newspaper', 'Substack'],
-  't-linkedin': ['linkedin', 'LinkedIn'], 't-orcid': ['fingerprint', 'ORCID'],
-  't-scholar': ['graduation-cap', 'Google Scholar'], 't-github': ['github', 'GitHub'],
+  't-email': ['mail', 'Email'], 't-linkedin': ['linkedin', 'LinkedIn'], 't-github': ['github', 'GitHub'],
+  't-scholar': ['scholar', 'Google Scholar'], 't-orcid': ['orcid', 'ORCID'],
+  't-researchgate': ['researchgate', 'ResearchGate'], 't-substack': ['substack', 'Substack'],
 };
 for (const [file, [icon, label]] of Object.entries(socials)) {
-  write(`${file}.svg`, svg(44, 44, label, ring(44) + glyph(icon, 12, 12, 20, 'var(--accent-ink)', 1.6)));
+  write(`${file}.svg`, svg(44, 44, label,
+    `<circle cx="22" cy="22" r="21.5" fill="none" stroke="var(--line)"/>`
+    + (icon === 'substack' ? brand(icon, 13, 13, 18, 'var(--ink)') : brand(icon, 12, 12, 20, 'var(--ink)'))));
 }
 
-// Buttons: primary is solid blue, the rest are outlined neutral pills.
+// Buttons: primary is solid black/white, the rest are outlined pills.
 const buttons = [
-  ['btn-meet', 'Meet with me', 'calendar', 90.47, true],
-  ['btn-coffee', 'Buy me a coffee', 'coffee', 107.7, false],
-  ['btn-site', 'Case studies, maps, publications', 'globe', 221.33, false],
+  ['btn-meet', 'Meet with me', 'calendar', 'meet', true],
+  ['btn-coffee', 'Buy me a coffee', 'coffee', 'coffee', false],
+  ['btn-site', 'Case studies, maps, publications', 'globe', 'site', false],
 ];
-for (const [file, label, icon, tw, primary] of buttons) {
-  const w = 18 + 16 + 8 + tw + 20;
-  const fg = primary ? '#fff' : 'var(--ink)';
+for (const [file, label, icon, key, primary] of buttons) {
+  const w = 18 + 16 + 8 + T[key].w + 20;
+  const fg = primary ? 'var(--btn-ink)' : 'var(--ink)';
   const pill = primary
-    ? `<rect width="${f(w)}" height="40" rx="20" fill="var(--accent)"/>`
+    ? `<rect width="${f(w)}" height="40" rx="20" fill="var(--btn)"/>`
     : `<rect x=".5" y=".5" width="${f(w - 1)}" height="39" rx="19.5" fill="none" stroke="var(--line)"/>`;
-  write(`${file}.svg`, svg(w, 40, label,
-    pill + glyph(icon, 18, 12, 16, fg, 1.75)
-    + `<text class="s" x="42" y="25" font-size="14" font-weight="600" letter-spacing="-.07" fill="${fg}">${label}</text>`));
+  write(`${file}.svg`, svg(w, 40, label, pill + glyph(icon, 18, 12, 16, fg, 1.75) + text(key, 42, 25, fg)));
 }
 
-// Wordmark: blue Lucide box + two-tone name, no pill.
+// Wordmark: site favicon globe + two-tone name.
 write('logo.svg', svg(158, 44, 'noahweidig.com',
-  glyph('box', 1, 6.5, 31, 'var(--logo)', 2.2 * 31 / 24)
-  + `<text class="s" x="40" y="29" font-size="20" font-weight="600" letter-spacing="-.7" fill="var(--ink)">Noah</text>`
-  + `<text class="s" x="${f(40 + 48.49 + 5.6)}" y="29" font-size="20" font-weight="500" letter-spacing="-.7" fill="var(--faint)">Weidig</text>`));
+  brand('globe', 1, 8, 28, 'var(--accent-ink)')
+  + text('first', 38, 29, 'var(--ink)')
+  + text('last', 38 + T.first.w + 5, 29, 'var(--accent-ink)')));
 
 // Tech chips: outlined mono-caps tag with a Lucide category glyph.
 const chips = {
@@ -95,17 +103,18 @@ for (const [file, [label, icon]] of Object.entries(chips)) {
     + `<text class="m" x="28" y="18" font-size="11" font-weight="500" letter-spacing=".66" fill="var(--dim)" textLength="${f(tw)}" lengthAdjust="spacing">${label.toUpperCase()}</text>`));
 }
 
-// Hero: static two-line headline, blue gradient on one word.
+// Hero: the site's headline, gradient word and lede.
 const W = 900, H = 330, cx = W / 2;
-const line2 = { w: 459.33, pre: 165.57, word: 271.81 };
-const x0 = cx - line2.w / 2;
-const gx1 = x0 + line2.pre, gx2 = gx1 + line2.word;
+const x0 = cx - (T.hero2a.w + T.hero2b.w + T.hero2c.w) / 2;
+const gx = x0 + T.hero2a.w;
 write('hero.svg', svg(W, H, 'Spatial analysis. Real insights.',
-  `<defs><linearGradient id="g" gradientUnits="userSpaceOnUse" x1="${f(gx1)}" y1="0" x2="${f(gx2)}" y2="40">`
-  + `<stop offset="0" stop-color="var(--accent-ink)"/><stop offset="1" style="stop-color:color-mix(in srgb,var(--accent-ink) 70%,var(--ink))"/></linearGradient></defs>`
-  + `<text class="s" x="${cx}" y="120" text-anchor="middle" font-size="76" font-weight="600" letter-spacing="-2.28" fill="var(--ink)">Spatial analysis.</text>`
-  + `<text class="s" x="${cx}" y="206" text-anchor="middle" font-size="76" font-weight="600" letter-spacing="-2.28" fill="var(--ink)">Real <tspan fill="url(#g)">insights</tspan>.</text>`
-  + `<text class="s" x="${cx}" y="268" text-anchor="middle" font-size="17" fill="var(--dim)">I turn satellite imagery, fire perimeters, and messy field data into models people can</text>`
-  + `<text class="s" x="${cx}" y="294" text-anchor="middle" font-size="17" fill="var(--dim)">actually decide something with, mostly around wildfire risk in the wildland-urban interface.</text>`));
+  `<defs><linearGradient id="g" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="${T.hero2b.w}" y2="0">`
+  + `<stop offset="0" style="stop-color:var(--g1)"/><stop offset="1" style="stop-color:var(--g2)"/></linearGradient></defs>`
+  + text('hero1', cx - T.hero1.w / 2, 110, 'var(--ink)')
+  + text('hero2a', x0, 206, 'var(--ink)')
+  + text('hero2b', gx, 206, 'url(#g)')
+  + text('hero2c', gx + T.hero2b.w, 206, 'var(--ink)')
+  + text('lede1', cx - T.lede1.w / 2, 270, 'var(--dim)')
+  + text('lede2', cx - T.lede2.w / 2, 300, 'var(--dim)')));
 
 console.log('Wrote icons to', path.relative(process.cwd(), OUT));
