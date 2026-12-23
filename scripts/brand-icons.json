@@ -25,7 +25,7 @@
  },
  "substack": {
   "box": "0 0 24 24",
-  "body": "<path fill=\"currentColor\" d=\"M22.539 8.242H1.46V5.406h21.08v2.836zM1.46 10.812V24L12 18.11 22.54 24V10.812H1.46zM22.54 0H1.46v2.836h21.08V0z\"/>"
+  "body": "<path fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M4 3h16M4 8h16M4 13h16v8.5L12 17l-8 4.5z\"/>"
  },
  "globe": {
   "box": "1 1 22 22",
