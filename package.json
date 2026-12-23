@@ -1,12 +1,8 @@
 {
   "name": "noahweidig",
   "version": "1.0.0",
-  "description": "Personal portfolio and README renderer",
+  "description": "Profile README assets",
   "scripts": {
-    "render": "node scripts/render-readme.js",
     "stats": "node scripts/generate-stats.js"
-  },
-  "dependencies": {
-    "markdown-it": "^15.0.3"
   }
 }
