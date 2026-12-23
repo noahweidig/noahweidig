@@ -112,7 +112,9 @@ const LIGHT = ['#1e68cc', '#3b8ae0', '#0f766e', '#6d4fd6', '#1e68cc', '#5b9bd8']
 const DARK = ['#1e68cc', '#4aa3ff', '#2dd4bf', '#8b7cf6', '#1e68cc', '#86b8f3'];
 const css = (c) => c.map((v, i) => `.f${i + 1}{stroke:${v}}`).join('');
 const fieldStyle = `<style>${css(LIGHT)}.mesh{stroke:rgb(40 70 120/.11)}`
-  + `@media(prefers-color-scheme:dark){${css(DARK)}.mesh{stroke:rgb(140 170 210/.11)}}</style>`;
+  + `@media(prefers-color-scheme:dark){${css(DARK)}.mesh{stroke:rgb(140 170 210/.11)}}`
+  + `.t{animation:flow linear infinite}@keyframes flow{to{stroke-dashoffset:-100}}`
+  + `@media(prefers-reduced-motion:reduce){.t{animation:none}}</style>`;
 const x0 = cx - (T.hero2a.w + T.hero2b.w + T.hero2c.w) / 2;
 const gx = x0 + T.hero2a.w;
 write('hero.svg', svg(W, H, 'Spatial analysis. Real insights.',
@@ -121,9 +123,18 @@ write('hero.svg', svg(W, H, 'Spatial analysis. Real insights.',
   // Fades the field behind the copy.
   + `<radialGradient id="r" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1" gradientTransform="translate(${cx} ${H / 2}) scale(390 190)">`
   + `<stop offset="0" stop-color="#fff" stop-opacity=".2"/><stop offset=".6" stop-color="#fff" stop-opacity=".45"/><stop offset="1" stop-color="#fff"/></radialGradient>`
-  + `<mask id="m"><rect width="${W}" height="${H}" fill="url(#r)"/></mask></defs>`
+  + `<mask id="m"><rect width="${W}" height="${H}" fill="url(#r)"/></mask>`
+  // Soft edges, so the swirl doesn't stop on a hard line.
+  + ['0 0 0 1', '0 0 1 0'].map((v, i) => {
+    const [x1, y1, x2, y2] = v.split(' ');
+    const e = i ? 0.1 : 0.24;
+    return `<linearGradient id="e${i}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}">`
+      + [[0, 0], [e / 2, 0.3], [e, 1], [1 - e, 1], [1 - e / 2, 0.3], [1, 0]]
+        .map(([o, a]) => `<stop offset="${f(o)}" stop-color="#fff" stop-opacity="${a}"/>`).join('')
+      + `</linearGradient><mask id="k${i}"><rect width="${W}" height="${H}" fill="url(#e${i})"/></mask>`;
+  }).join('') + `</defs>`
   + fieldStyle
-  + `<g mask="url(#m)" fill="none" stroke-width="1.1">${field(W, H)}</g>`
+  + `<g mask="url(#k0)"><g mask="url(#k1)"><g mask="url(#m)" fill="none" stroke-width="1.2">${field(W, H)}</g></g></g>`
   + `<g transform="translate(0 ${DY})">`
   + text('hero1', cx - T.hero1.w / 2, 110, 'var(--ink)')
   + text('hero2a', x0, 206, 'var(--ink)')
