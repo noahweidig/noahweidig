@@ -57,7 +57,7 @@ const socials = {
 for (const [file, [icon, label]] of Object.entries(socials)) {
   write(`${file}.svg`, svg(44, 44, label,
     `<circle cx="22" cy="22" r="21.5" fill="none" stroke="var(--line)"/>`
-    + (icon === 'substack' ? brand(icon, 13, 13, 18, 'var(--ink)') : brand(icon, 12, 12, 20, 'var(--ink)'))));
+    + brand(icon, 12, 12, 20, 'var(--ink)')));
 }
 
 // Buttons: primary is solid black/white, the rest are outlined pills.
